@@ -35,7 +35,7 @@ O sistema conta com três perfis de acesso:
 | Arthur José França Tavares Rodrigues | A definir | - |
 | Aylanna Santos de França | A definir | - |
 | Lindalva Evellyn Ferreira | N° 5 - Documentação e Gestão | N° 4 - Testes e Validação |
-| Natalia Maria Tavares Dantas de Azevedo | UI/UX e Prototipagem | A definir | Testes e Validação |
+| Natalia Maria Tavares Dantas de Azevedo | UI/UX e Prototipagem | Testes e Validação |
 | Pedro Gutemberg de Lima Silva | A definir | - |
 
 > **Nota:** As frentes dos demais integrantes serão atualizadas após a confirmação oficial do grupo (prazo: 09/11/2026).
