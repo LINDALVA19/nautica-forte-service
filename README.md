@@ -1,84 +1,118 @@
-# Náutica Forte Service
+# ⚓ Náutica Forte Service
 
-Aplicativo móvel operacional para solicitação e gestão de chamados de manutenção náutica. Desenvolvido como projeto da Fase 2 da disciplina de Estágio Supervisionado I do curso de Sistemas de Informação da UNINASSAU Olinda.
+Aplicativo móvel para **solicitação e gestão de chamados de manutenção náutica**, desenvolvido para a **Náutica Forte** (Olinda-PE) como projeto da Fase 2 da disciplina de **Estágio Supervisionado I** do curso de Sistemas de Informação da **UNINASSAU Olinda** (2026.2).
 
-## 📋 Sobre o Projeto
+## 📋 Sobre o projeto
 
-O **Náutica Forte Service** tem como objetivo centralizar e padronizar a abertura de chamados de manutenção, substituindo o fluxo informal atual (WhatsApp/telefone) por um sistema estruturado. O aplicativo permite que o cliente informe dados pessoais, dados da embarcação, localização, tipo de serviço, descrição do problema, anexe fotos/vídeos e indique preferência de data/horário.
+Hoje as solicitações de serviço chegam à Náutica Forte de forma dispersa (WhatsApp, telefone e contatos informais), o que causa perda de informações técnicas da embarcação e retrabalho para os mecânicos. O Náutica Forte Service centraliza e padroniza a abertura de chamados:
 
-O sistema conta com três perfis de acesso:
-- **Cliente:** Abre chamados e acompanha o status.
-- **Mecânico:** Visualiza chamados atribuídos e atualiza o status.
-- **Administrador:** Gerencia todos os chamados e usuários.
+- o **cliente** informa seus dados, a embarcação, a localização, o tipo de serviço, descreve o problema, anexa fotos/vídeos e indica preferência de data e horário;
+- o sistema gera automaticamente um chamado com status **Pendente**, confirma o recebimento ao cliente e notifica a equipe;
+- o **mecânico** recebe a ficha completa da visita e atualiza o andamento;
+- o **administrador** gerencia chamados, usuários e a atribuição de mecânicos.
 
-## 🎯 Escopo do MVP (Fase 2)
+### Perfis de acesso
 
-- Autenticação e controle de acesso por perfis (Cliente, Mecânico, Administrador);
-- Abertura de chamado com dados completos e upload de mídias (fotos/vídeos);
-- Listagem e atualização de status dos chamados (Pendente → Em atendimento → Concluído);
-- Persistência segura de dados e mídias;
-- Documentação técnica e manual do usuário.
+| Perfil | O que faz |
+|---|---|
+| **Cliente** | Abre chamados, cadastra embarcações, anexa mídias e acompanha o status |
+| **Mecânico** | Vê os chamados atribuídos a ele e atualiza o status |
+| **Administrador** | Vê todos os chamados e usuários, atribui mecânicos, cria usuários |
 
-## 🛠️ Stack Tecnológica
+### Fluxo de status
+
+`Pendente` → `Em atendimento` → `Concluído`
+
+## 🧱 Arquitetura
+
+```
+┌──────────────────┐   HTTPS / JSON    ┌─────────────────────┐
+│  App Flutter     │ ────────────────► │  API REST (Express) │
+│  (Android / iOS) │ ◄──────────────── │  JWT · RBAC · Zod   │
+└──────────────────┘                   └──────────┬──────────┘
+                                                  │
+                                   ┌──────────────┴─────────────┐
+                                   │ SQLite (dados)             │
+                                   │ uploads/<id-chamado>/      │
+                                   │ (mídias, acesso autenticado)│
+                                   └────────────────────────────┘
+```
 
 | Camada | Tecnologia |
 |---|---|
 | Mobile | Flutter + Dart |
-| Backend / Auth / Banco / Storage | Firebase (Authentication + Firestore + Storage) |
+| Back-end / API | Node.js + Express 5 |
+| Banco de dados | SQLite (better-sqlite3) |
+| Autenticação | JWT + bcrypt (hash de senha) |
+| Upload de mídias | Multer (armazenamento em disco, download autenticado) |
 | Prototipagem | Figma |
 | Versionamento | Git + GitHub |
 
-## 👥 Equipe e Frentes de Trabalho
+> **Nota sobre a stack:** o edital da Fase 2 indica Firebase (Authentication + Firestore + Storage) como stack oficial. O back-end implementado neste repositório é uma API própria em Express + SQLite. A mudança deve ser registrada em Issue ou ata do grupo (casos omissos, item 10.5 do edital). O contrato REST foi desenhado para que uma eventual migração para Firebase altere apenas a camada de dados, sem refazer as telas.
 
-| Integrante | Frente Principal | Frente Secundária |
-|---|---|---|
-| Arthur José França Tavares Rodrigues | A definir | - |
-| Aylanna Santos de França | A definir | - |
-| Lindalva Evellyn Ferreira | N° 5 - Documentação e Gestão | N° 4 - Testes e Validação |
-| Natalia Maria Tavares Dantas de Azevedo | UI/UX e Prototipagem | Testes e Validação |
-| Pedro Gutemberg de Lima Silva | A definir | - |
+## 📁 Estrutura do repositório
 
-> **Nota:** As frentes dos demais integrantes serão atualizadas após a confirmação oficial do grupo (prazo: 09/11/2026).
-
-## 📅 Cronograma Resumido
-
-- **07/11/2026:** Publicação do edital
-- **09/11/2026:** Escolha das frentes pelos integrantes
-- **11/11/2026:** Confirmação da stack + criação do repositório GitHub
-- **15/11/2026:** Protótipo Figma de alta fidelidade concluído
-- **20/11/2026:** Backend estável (auth + chamados + mídias)
-- **22/11/2026:** Frontend integrado e navegável
-- **25/11/2026:** Testes + correção de bugs críticos
-- **26/11/2026:** Validação com a Náutica Forte
-- **27/11/2026:** ENTREGA OPERACIONAL AO CLIENTE + documentação final
-
-## 📁 Estrutura do Repositório
-
+```
 nautica-forte-service/
-├── README.md
-├── docs/ # Documentação técnica e manuais
-├── design/ # Protótipos e assets (Figma)
-├── mobile/ # Código do app Flutter
-├── firebase/ # Regras e configs do Firebase (sem segredos)
-├── tests/ # Roteiros e registros de testes
-└── .gitignore
+├── README.md              # este arquivo
+├── .gitignore
+├── backend/               # API REST (Node.js + Express) → ver backend/README.md
+├── mobile/                # App Flutter → ver mobile/README.md
+├── design/                # Protótipos Figma e assets
+├── docs/                  # Manual do cliente, roteiro de testes, documentação técnica
+├── tests/                 # Roteiros e registros de testes
+└── firebase/              # Reservado (só se houver migração para Firebase)
+```
 
+## 🚀 Como executar
 
-## 🚀 Como Executar o Projeto (Em breve)
+Pré-requisitos: **Node.js 20+**, **Flutter SDK** (compatível com o `pubspec.yaml`), Android Studio/emulador ou um celular com depuração USB.
 
-*Instruções de instalação e execução serão adicionadas aqui quando o código estiver disponível.*
+### 1. Back-end
 
-## 📝 Documentação de Entrega
+```bash
+cd nautica-forte-service/Back-end
+npm install
+cp .env.example .env     # defina JWT_SECRET (mínimo 32 caracteres)
+npm run seed             # cria usuários de demonstração
+npm run dev              # API em http://localhost:3000/api/health
+```
 
-- [ ] README com instruções de instalação e uso
-- [ ] Instruções claras para o cliente final
-- [ ] Registro da validação realizada com a Náutica Forte
-- [ ] Repositório GitHub organizado
+### 2. App mobile
 
-## 🔒 Segurança e Privacidade
+```bash
+cd nautica-forte-service/mobile/Front-end
+flutter pub get
+flutter run
+```
 
-O projeto segue as diretrizes da LGPD, com autenticação segura, controle de acesso baseado em funções (RBAC) e armazenamento criptografado de mídias e dados sensíveis.
+Para o app falar com a API local, ajuste a URL base (emulador Android: `http://10.0.2.2:3000/api`; celular físico: IP da sua máquina na mesma rede Wi-Fi). Detalhes em [`mobile/README.md`](mobile/README.md).
+
+### Usuários de demonstração (apenas desenvolvimento)
+
+| Perfil | E-mail | Senha |
+|---|---|---|
+| Administrador | admin@nauticaforte.com | Admin@12345 |
+| Mecânico | carlos@nauticaforte.com | Mecanico@123 |
+| Cliente | mariana@exemplo.com | Cliente@123 |
+
+> ⚠️ Troque ou remova esses usuários antes de qualquer uso real.
+
+## 🔀 Fluxo de trabalho (Git)
+
+- Proibido commit direto na `main`.
+- Uma branch por funcionalidade (`feature/...`, `fix/...`) e Pull Request com pelo menos uma revisão.
+- Tarefas e bugs em Issues; quadro Kanban: A fazer · Em andamento · Em revisão · Concluído.
+- Credenciais e chaves **nunca** são versionadas (`.env` está no `.gitignore`).
+
+## 🔒 Segurança e privacidade (LGPD)
+
+- Autenticação por e-mail e senha, com senhas armazenadas com hash (bcrypt) e tokens JWT.
+- Controle de acesso por perfil (RBAC) e princípio do privilégio mínimo: o cliente vê só os próprios chamados e o mecânico só os atribuídos a ele.
+- Mídias vinculadas ao ID do chamado, sem pasta pública: todo download passa por verificação de permissão.
+- Coleta limitada ao necessário (CPF é opcional); comunicação via HTTPS em produção.
+- Política de retenção e hospedagem a definir com a Náutica Forte, conforme a legislação vigente.
 
 ---
 
-**UNINASSAU Olinda · Curso de Sistemas de Informação · Estágio Supervisionado I · 2026.2**
+**UNINASSAU Olinda · Sistemas de Informação · Estágio Supervisionado I · 2026.2**
