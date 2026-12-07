@@ -48,8 +48,6 @@ Hoje as solicitações de serviço chegam à Náutica Forte de forma dispersa (W
 | Prototipagem | Figma |
 | Versionamento | Git + GitHub |
 
-> **Nota sobre a stack:** o edital da Fase 2 indica Firebase (Authentication + Firestore + Storage) como stack oficial. O back-end implementado neste repositório é uma API própria em Express + SQLite. A mudança deve ser registrada em Issue ou ata do grupo (casos omissos, item 10.5 do edital). O contrato REST foi desenhado para que uma eventual migração para Firebase altere apenas a camada de dados, sem refazer as telas.
-
 ## 📁 Estrutura do repositório
 
 ```
